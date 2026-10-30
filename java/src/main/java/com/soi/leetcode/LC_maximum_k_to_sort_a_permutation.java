@@ -21,5 +21,5 @@ public class LC_maximum_k_to_sort_a_permutation {
             return next;
         }
         return findCycleStatus(next, start, status & next, nums);
-    }ª
+    }
 }
