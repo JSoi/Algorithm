@@ -1,6 +1,8 @@
 package com.soi.leetcode;
 
+import java.util.ArrayDeque;
 import java.util.Arrays;
+import java.util.Deque;
 import java.util.Stack;
 
 /**
@@ -12,27 +14,35 @@ public class LC_count_non_decreasing_subarrays_after_k_operations {
         long result2 = problem2.countNonDecreasingSubarrays(new int[]{6, 3, 1, 3, 6}, 4);
         System.out.println("result2 = " + result2);
     }
-
     public long countNonDecreasingSubarrays(int[] nums, int k) {
-        long total = 0;
         int n = nums.length;
-        for (int i = 0; i < n; i++) {
-            Stack<Integer> stack = new Stack<>();
-            stack.push(nums[i]);
-            long operations = 0;
-            int j;
-            for (j = i + 1; j < n; j++) {
-                if (stack.peek() > nums[j]) {
-                    operations += stack.peek() - nums[j];
-                    if (operations > k) {
-                        break;
-                    }
-                } else {
-                    stack.push(nums[j]);
-                }
+        long total = 0;
+        long operations = 0;
+
+        // {value, length}
+        Deque<long[]> deque = new ArrayDeque<>();
+        int right = n - 1;
+        for (int left = n - 1; left >= 0; left--) {
+            long val = nums[left];
+            long count = 1;
+            while (!deque.isEmpty() && deque.peekFirst()[0] <= val) {
+                long[] front = deque.pollFirst();
+                operations += (val - front[0]) * front[1];
+                count += front[1];
             }
-            total += j - i;
+            deque.offerFirst(new long[]{val, count});
+            while (operations > k && !deque.isEmpty()) {
+                long[] back = deque.peekLast();
+                operations -= (back[0] - nums[right]);
+                back[1]--;
+                if (back[1] == 0) {
+                    deque.pollLast();
+                }
+                right--;
+            }
+            total += (right - left + 1);
         }
+
         return total;
     }
 }
