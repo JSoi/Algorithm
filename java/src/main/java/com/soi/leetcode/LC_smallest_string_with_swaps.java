@@ -1,6 +1,7 @@
 package com.soi.leetcode;
 
 import java.util.*;
+import java.util.stream.IntStream;
 
 /**
  * <a href="https://leetcode.com/problems/smallest-string-with-swaps">smallest-string-with-swaps</a>
@@ -17,54 +18,42 @@ public class LC_smallest_string_with_swaps {
         System.out.println(solution.smallestStringWithSwaps(s, pairs));
     }
 
-    private boolean[] visited;
-    private List<Integer>[] graph;
-    List<Integer> idxes;
-    List<Character> chars;
     private int n;
-    private char[] arr;
-
+    private int[] parent;
     public String smallestStringWithSwaps(String s, List<List<Integer>> pairs) {
         this.n = s.length();
-        this.visited = new boolean[n];
-        this.graph = new List[n];
-        this.arr = s.toCharArray();
-        for (int i = 0; i < n; i++) {
-            this.graph[i] = new ArrayList<>();
-        }
+        this.parent = IntStream.range(0, n).toArray();
+
         for (List<Integer> pair : pairs) {
-            graph[pair.get(0)].add(pair.get(1));
-            graph[pair.get(1)].add(pair.get(0));
+            union(pair.get(0), pair.get(1));
         }
 
+        Map<Integer, PriorityQueue<Character>> group = new HashMap<>();
         for (int i = 0; i < n; i++) {
-            if (visited[i]) continue;
-            idxes = new ArrayList<>();
-            chars = new ArrayList<>();
-            dfs(i);
-            sort();
+            int root = find(i);
+            group.computeIfAbsent(root, k -> new PriorityQueue<>()).add(s.charAt(i));
         }
-        return new String(arr);
+
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < n; i++) {
+            int root = find(i);
+            sb.append(group.get(root).poll());
+        }
+        return sb.toString();
     }
 
-    private void sort() {
-        chars.sort(null);
-        Collections.sort(idxes);
-        for (int i = 0; i < idxes.size(); i++) {
-            arr[idxes.get(i)] = chars.get(i);
+    private int find(int x) {
+        if (parent[x] != x) {
+            parent[x] = find(parent[x]);
         }
+        return parent[x];
     }
 
-    void dfs(int idx) {
-        visited[idx] = true;
-        idxes.add(idx);
-        chars.add(arr[idx]);
-        for (int neighbor : graph[idx]) {
-            if (!visited[neighbor]) {
-                visited[neighbor] = true;
-                dfs(neighbor);
-            }
+    private void union(int x, int y) {
+        int rootX = find(x);
+        int rootY = find(y);
+        if (rootX != rootY) {
+            parent[rootX] = rootY;
         }
     }
-
 }
