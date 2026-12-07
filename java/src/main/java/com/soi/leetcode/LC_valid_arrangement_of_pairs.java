@@ -1,8 +1,6 @@
 package com.soi.leetcode;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 
 /**
  * <a href="https://leetcode.com/problems/valid-arrangement-of-pairs">valid-arrangement-of-pairs</a>
@@ -17,48 +15,44 @@ public class LC_valid_arrangement_of_pairs {
         }
     }
 
-    List<Integer>[] conn;
-    private int[][] pairs;
-
     public int[][] validArrangement(int[][] pairs) {
-        this.pairs = pairs;
-        int n = pairs.length;
-        conn = new List[n];
-        for (int i = 0; i < n; i++) {
-            conn[i] = new ArrayList<>();
-        }
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < n; j++) {
-                if (i != j && pairs[i][1] == pairs[j][0]) {
-                    conn[i].add(j);
-                }
-            }
-        }
-        for (int i = 0; i < n; i++) {
-            boolean[] visited = new boolean[n];
-            visited[i] = true;
-            int[][] res = new int[n][2];
-            res[0] = pairs[i];
-            if (dfs(i, 0, visited, res)) {
-                return res;
-            }
-        }
-        return new int[0][0];
-    }
+        Map<Integer, Deque<Integer>> graph = new HashMap<>();
+        Map<Integer, Integer> degree = new HashMap<>(); // out - in
 
-    private boolean dfs(int idx, int filled, boolean[] visited, int[][] res) {
-        if (filled == pairs.length - 1) {
-            return true;
+        for (int[] p : pairs) {
+            graph.computeIfAbsent(p[0], k -> new ArrayDeque<>()).add(p[1]);
+            degree.merge(p[0], 1, Integer::sum);
+            degree.merge(p[1], -1, Integer::sum);
         }
-        for (int next : conn[idx]) {
-            if (visited[next]) continue;
-            visited[next] = true;
-            res[filled + 1] = pairs[next];
-            if (dfs(next, filled + 1, visited, res)) {
-                return true;
+
+        int start = pairs[0][0];
+        for (Map.Entry<Integer, Integer> e : degree.entrySet()) {
+            if (e.getValue() == 1) {
+                start = e.getKey();
+                break;
             }
-            visited[next] = false;
         }
-        return false;
+
+        List<Integer> path = new ArrayList<>();
+        Deque<Integer> stack = new ArrayDeque<>();
+        stack.push(start);
+
+        while (!stack.isEmpty()) {
+            int cur = stack.peek();
+            Deque<Integer> next = graph.get(cur);
+            if (next != null && !next.isEmpty()) {
+                stack.push(next.poll());
+            } else {
+                path.add(stack.pop());
+            }
+        }
+        Collections.reverse(path);
+        int n = pairs.length;
+        int[][] res = new int[n][2];
+        for (int i = 0; i < n; i++) {
+            res[i][0] = path.get(i);
+            res[i][1] = path.get(i + 1);
+        }
+        return res;
     }
 }
